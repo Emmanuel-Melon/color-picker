@@ -1,103 +1,168 @@
-import Image from "next/image";
+"use client";
+import { useState } from 'react';
+import PreviewTabs from "@/components/preview-tab";
+import { Navbar } from "@/components/navbar";
+import BookCover from "@/components/book-cover";
+import BlogCover from "@/components/blog-cover";
+import { TabsContent } from "@/components/ui/tabs";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ColorPicker } from "@/components/color-picker";
+
+type CoverType = 'blog' | 'book';
+
+interface CoverContent {
+  title: string;
+  subtitle?: string;
+  excerpt?: string;
+  author?: string;
+}
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const [activeTab, setActiveTab] = useState<CoverType>('blog');
+  const [colors, setColors] = useState({
+    primary: '#4F46E5',
+    secondary: '#10B981',
+    background: '#FFFFFF',
+    text: '#1F2937'
+  });
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+  const [content, setContent] = useState<Record<CoverType, CoverContent>>({
+    blog: {
+      title: 'Amazing Blog Post',
+      excerpt: 'Discover the latest trends in web development and design with our in-depth guide to modern frameworks and tools.',
+      author: 'John Doe'
+    },
+    book: {
+      title: 'The Art of Design',
+      subtitle: 'A Journey Through Creative Thinking',
+      author: 'Jane Smith'
+    }
+  });
+
+  const handleContentChange = (type: CoverType, field: keyof CoverContent, value: string) => {
+    setContent(prev => ({
+      ...prev,
+      [type]: {
+        ...prev[type],
+        [field]: value
+      }
+    }));
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <Navbar />
+      <main className="container mx-auto px-4 py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          {/* Editor Pane */}
+          <Card className="h-fit">
+            <CardHeader>
+              <CardTitle>Cover Editor</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="space-y-2">
+                <Label htmlFor="cover-type">Cover Type</Label>
+                <select
+                  id="cover-type"
+                  value={activeTab}
+                  onChange={(e) => setActiveTab(e.target.value as CoverType)}
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <option value="blog">Blog Cover</option>
+                  <option value="book">Book Cover</option>
+                </select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="title">Title</Label>
+                <Input
+                  id="title"
+                  value={content[activeTab].title}
+                  onChange={(e) => handleContentChange(activeTab, 'title', e.target.value)}
+                  placeholder="Enter title"
+                />
+              </div>
+
+              {activeTab === 'book' && (
+                <div className="space-y-2">
+                  <Label htmlFor="subtitle">Subtitle</Label>
+                  <Input
+                    id="subtitle"
+                    value={content[activeTab].subtitle || ''}
+                    onChange={(e) => handleContentChange(activeTab, 'subtitle', e.target.value)}
+                    placeholder="Enter subtitle"
+                  />
+                </div>
+              )}
+
+              {activeTab === 'blog' && (
+                <div className="space-y-2">
+                  <Label htmlFor="excerpt">Excerpt</Label>
+                  <textarea
+                    id="excerpt"
+                    value={content[activeTab].excerpt || ''}
+                    onChange={(e) => handleContentChange(activeTab, 'excerpt', e.target.value)}
+                    placeholder="Enter excerpt"
+                    className="flex min-h-[100px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                  />
+                </div>
+              )}
+
+              <div className="space-y-2">
+                <Label htmlFor="author">Author</Label>
+                <Input
+                  id="author"
+                  value={content[activeTab].author || ''}
+                  onChange={(e) => handleContentChange(activeTab, 'author', e.target.value)}
+                  placeholder="Author name"
+                />
+              </div>
+
+              <ColorPicker
+                label="Background Color"
+                value={colors.background}
+                onChange={(value) => setColors(prev => ({ ...prev, background: value }))}
+              />
+
+              <ColorPicker
+                label="Text Color"
+                value={colors.text}
+                onChange={(value) => setColors(prev => ({ ...prev, text: value }))}
+              />
+            </CardContent>
+          </Card>
+
+          {/* Preview Pane */}
+          <div className="sticky top-8 h-fit">
+            <PreviewTabs 
+              activeTab={activeTab}
+              onTabChange={(tab) => setActiveTab(tab as CoverType)}
+            >
+              <TabsContent value="blog">
+                <BlogCover
+                  title={content.blog.title}
+                  excerpt={content.blog.excerpt || ''}
+                  author={content.blog.author}
+                  bgColor={colors.background}
+                  textColor={colors.text}
+                  className="h-[500px] w-full flex items-center justify-center text-center p-8"
+                />
+              </TabsContent>
+              <TabsContent value="book">
+                <BookCover
+                  title={content.book.title}
+                  subtitle={content.book.subtitle || ''}
+                  bgColor={colors.background}
+                  textColor={colors.text}
+                  className="h-[500px] w-full flex items-center justify-center text-center p-8"
+                />
+              </TabsContent>
+            </PreviewTabs>
+          </div>
         </div>
       </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
     </div>
   );
 }
