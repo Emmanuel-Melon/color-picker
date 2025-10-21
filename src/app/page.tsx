@@ -1,14 +1,14 @@
 "use client";
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import PreviewTabs from "@/components/preview-tab";
 import { Navbar } from "@/components/navbar";
-import BookCover from "@/components/book-cover";
-import BlogCover from "@/components/blog-cover";
+import Cover from "@/components/cover";
 import { TabsContent } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ColorPicker } from "@/components/color-picker";
+import { renderCoverToCanvas, downloadCanvas } from '@/lib/render-cover';
 
 type CoverType = 'blog' | 'book';
 
@@ -27,6 +27,26 @@ export default function Home() {
     background: '#FFFFFF',
     text: '#1F2937'
   });
+
+  const blogCoverRef = useRef<HTMLDivElement>(null);
+  const bookCoverRef = useRef<HTMLDivElement>(null);
+
+  const handleDownload = () => {
+    try {
+      const currentContent = content[activeTab];
+      const canvas = renderCoverToCanvas({
+        title: currentContent.title,
+        subtitle: activeTab === 'blog' ? currentContent.excerpt || '' : currentContent.subtitle || '',
+        bgColor: colors.background,
+        textColor: colors.text,
+        type: activeTab
+      });
+      
+      downloadCanvas(canvas, `${activeTab}-cover`);
+    } catch (error) {
+      console.error('Error generating image:', error);
+    }
+  };
 
   const [content, setContent] = useState<Record<CoverType, CoverContent>>({
     blog: {
@@ -139,25 +159,33 @@ export default function Home() {
             <PreviewTabs 
               activeTab={activeTab}
               onTabChange={(tab) => setActiveTab(tab as CoverType)}
+              onDownload={handleDownload}
             >
               <TabsContent value="blog">
-                <BlogCover
-                  title={content.blog.title}
-                  excerpt={content.blog.excerpt || ''}
-                  author={content.blog.author}
-                  bgColor={colors.background}
-                  textColor={colors.text}
-                  className="h-[500px] w-full flex items-center justify-center text-center p-8"
-                />
+                <div ref={blogCoverRef}>
+                  <Cover
+                    variant="blog"
+                    title={content.blog.title}
+                    excerpt={content.blog.excerpt}
+                    author={content.blog.author}
+                    bgColor={colors.background}
+                    textColor={colors.text}
+                    className="h-[500px] w-full flex items-center justify-center p-8"
+                  />
+                </div>
               </TabsContent>
               <TabsContent value="book">
-                <BookCover
-                  title={content.book.title}
-                  subtitle={content.book.subtitle || ''}
-                  bgColor={colors.background}
-                  textColor={colors.text}
-                  className="h-[500px] w-full flex items-center justify-center text-center p-8"
-                />
+                <div ref={bookCoverRef}>
+                  <Cover
+                    variant="book"
+                    title={content.book.title}
+                    subtitle={content.book.subtitle}
+                    author={content.book.author}
+                    bgColor={colors.background}
+                    textColor={colors.text}
+                    className="h-[500px] w-full flex items-center justify-center p-8"
+                  />
+                </div>
               </TabsContent>
             </PreviewTabs>
           </div>

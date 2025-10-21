@@ -3,16 +3,19 @@
 import { Download, BookOpen, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { toPng } from 'html-to-image';
 
 interface PreviewTabsProps {
   activeTab: 'blog' | 'book';
   onTabChange: (value: 'blog' | 'book') => void;
+  onDownload: () => void;
   children: React.ReactNode;
 }
 
 export default function PreviewTabs({ 
   activeTab, 
   onTabChange, 
+  onDownload,
   children 
 }: PreviewTabsProps) {
   return (
@@ -41,6 +44,7 @@ export default function PreviewTabs({
         <Button 
           variant="ghost" 
           size="sm" 
+          onClick={onDownload}
           className="text-muted-foreground hover:text-foreground transition-colors"
         >
           <Download className="w-4 h-4 mr-2" />
